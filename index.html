@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تطبيق الشركة</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="splash">
+    <h1 id="welcomeText">أهلاً بك عزيزي العميل</h1>
+    <div id="passwordContainer">
+      <input type="password" id="passwordInput" placeholder="كلمة المرور">
+      <button id="loginBtn">دخول</button>
+    </div>
+    <div id="errorMsg" style="color:red; display:none;">كلمة مرور خاطئة</div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

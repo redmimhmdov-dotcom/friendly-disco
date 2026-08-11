@@ -1,0 +1,106 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Tajawal', 'Poppins', sans-serif;
+}
+
+body {
+  background: #0D0D0D;
+  color: #E0E0E0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#splash {
+  text-align: center;
+  padding: 20px;
+}
+
+#welcomeText {
+  font-size: 3rem;
+  font-weight: 900;
+  color: #00D4FF;
+  text-shadow: 0 0 20px #00D4FF;
+  animation: explode 1.5s ease-out;
+}
+
+@keyframes explode {
+  0% { transform: scale(0.1); opacity: 0; }
+  50% { transform: scale(1.5); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+#passwordContainer {
+  margin-top: 50px;
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+#passwordInput {
+  padding: 15px 25px;
+  border-radius: 30px;
+  border: 2px solid #333;
+  background: #1A1A1A;
+  color: #FFF;
+  font-size: 1.2rem;
+  width: 250px;
+  transition: 0.3s;
+}
+
+#passwordInput:focus {
+  border-color: #00D4FF;
+  box-shadow: 0 0 20px rgba(0,212,255,0.3);
+}
+
+#loginBtn {
+  padding: 15px 35px;
+  border: none;
+  border-radius: 30px;
+  background: #00D4FF;
+  color: #0D0D0D;
+  font-weight: bold;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+#loginBtn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px #00D4FF;
+}
+
+/* تصميم البطاقات */
+.card {
+  background: #1A1A1A;
+  padding: 20px;
+  border-radius: 15px;
+  margin: 15px 0;
+  border: 1px solid #333;
+}
+
+/* أزرار التنقل السفلية */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  background: #1A1A1A;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0;
+  border-top: 1px solid #333;
+}
+
+.nav-item {
+  color: #666;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.nav-item.active {
+  color: #00D4FF;
+}

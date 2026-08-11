@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة المدير</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div style="padding: 20px; margin-bottom: 80px;">
+    <h1 style="color: #00D4FF;">👑 لوحة التحكم</h1>
+    
+    <!-- إضافة منتج -->
+    <div class="card">
+      <h3>➕ إضافة منتج جديد</h3>
+      <input type="text" id="productName" placeholder="اسم المنتج" style="width:100%; padding:10px; margin:5px 0;">
+      <input type="text" id="productPrice" placeholder="السعر" style="width:100%; padding:10px; margin:5px 0;">
+      <input type="url" id="productImage" placeholder="رابط الصورة المباشر" style="width:100%; padding:10px; margin:5px 0;">
+      <button id="addProductBtn" style="background:#00D4FF; border:none; padding:10px; width:100%; border-radius:10px;">إضافة</button>
+    </div>
+
+    <!-- إضافة عميل -->
+    <div class="card">
+      <h3>👤 إضافة عميل جديد</h3>
+      <input type="text" id="clientName" placeholder="الاسم" style="width:100%; padding:10px; margin:5px 0;">
+      <input type="text" id="clientPassword" placeholder="كلمة المرور" style="width:100%; padding:10px; margin:5px 0;">
+      <button id="addClientBtn" style="background:#00D4FF; border:none; padding:10px; width:100%; border-radius:10px;">إضافة عميل</button>
+    </div>
+
+    <!-- قائمة العملاء -->
+    <div class="card">
+      <h3>📋 العملاء المسجلين</h3>
+      <div id="clientsList"></div>
+    </div>
+  </div>
+
+  <!-- التنقل السفلي -->
+  <div class="bottom-nav">
+    <span class="nav-item active">🏠</span>
+    <span class="nav-item">📦</span>
+    <span class="nav-item">👥</span>
+    <span class="nav-item">⚙️</span>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    // إضافة منتج
+    document.getElementById('addProductBtn').addEventListener('click', async () => {
+      const name = document.getElementById('productName').value;
+      const price = document.getElementById('productPrice').value;
+      const image = document.getElementById('productImage').value;
+      
+      if (!name || !price || !image) {
+        alert('الرجاء ملء جميع الحقول');
+        return;
+      }
+
+      try {
+        await db.collection('products').add({
+          name, price, image,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert('✅ تم إضافة المنتج بنجاح');
+        document.getElementById('productName').value = '';
+        document.getElementById('productPrice').value = '';
+        document.getElementById('productImage').value = '';
+      } catch (error) {
+        alert('❌ حدث خطأ: ' + error.message);
+      }
+    });
+
+    // إضافة عميل
+    document.getElementById('addClientBtn').addEventListener('click', async () => {
+      const name = document.getElementById('clientName').value;
+      const password = document.getElementById('clientPassword').value;
+      
+      if (!name || !password) {
+        alert('الرجاء ملء جميع الحقول');
+        return;
+      }
+
+      try {
+        await db.collection('users').add({
+          name, password,
+          role: 'client',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert('✅ تم إضافة العميل بنجاح');
+        document.getElementById('clientName').value = '';
+        document.getElementById('clientPassword').value = '';
+        loadClients();
+      } catch (error) {
+        alert('❌ حدث خطأ: ' + error.message);
+      }
+    });
+
+    // عرض العملاء
+    async function loadClients() {
+      const snapshot = await db.collection('users').where('role', '==', 'client').get();
+      const list = document.getElementById('clientsList');
+      list.innerHTML = '';
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        list.innerHTML += `
+          <div style="background:#2A2A2A; padding:10px; margin:5px 0; border-radius:10px;">
+            👤 ${data.name} | 🔑 ${data.password}
+          </div>
+        `;
+      });
+    }
+    loadClients();
+  </script>
+</body>
+</html>

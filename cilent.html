@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة العميل</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div style="padding: 20px; margin-bottom: 80px;">
+    <h1 style="color: #00D4FF;">👤 مرحباً بك</h1>
+    
+    <!-- نشر صورة -->
+    <div class="card">
+      <h3>📸 نشر صورة</h3>
+      <input type="url" id="clientImage" placeholder="رابط الصورة المباشر" style="width:100%; padding:10px; margin:5px 0;">
+      <button id="publishImageBtn" style="background:#00D4FF; border:none; padding:10px; width:100%; border-radius:10px;">نشر</button>
+    </div>
+
+    <!-- إضافة منتج -->
+    <div class="card">
+      <h3>📦 إضافة منتج للنشر</h3>
+      <input type="text" id="clientProductName" placeholder="اسم المنتج" style="width:100%; padding:10px; margin:5px 0;">
+      <input type="text" id="clientProductPrice" placeholder="السعر" style="width:100%; padding:10px; margin:5px 0;">
+      <input type="url" id="clientProductImage" placeholder="رابط الصورة" style="width:100%; padding:10px; margin:5px 0;">
+      <button id="clientAddProductBtn" style="background:#00D4FF; border:none; padding:10px; width:100%; border-radius:10px;">إضافة منتج</button>
+    </div>
+
+    <!-- منتجاتي -->
+    <div class="card">
+      <h3>📋 منتجاتي</h3>
+      <div id="myProducts"></div>
+    </div>
+  </div>
+
+  <!-- التنقل السفلي -->
+  <div class="bottom-nav">
+    <span class="nav-item active">🏠</span>
+    <span class="nav-item">📸</span>
+    <span class="nav-item">📦</span>
+    <span class="nav-item">👤</span>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script>
+    const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+
+    // نشر صورة
+    document.getElementById('publishImageBtn').addEventListener('click', async () => {
+      const imageUrl = document.getElementById('clientImage').value;
+      if (!imageUrl) {
+        alert('الرجاء إدخال رابط الصورة');
+        return;
+      }
+
+      try {
+        await db.collection('clientPosts').add({
+          imageUrl,
+          userId: currentUser.name || 'عميل',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert('✅ تم نشر الصورة بنجاح');
+        document.getElementById('clientImage').value = '';
+      } catch (error) {
+        alert('❌ حدث خطأ: ' + error.message);
+      }
+    });
+
+    // إضافة منتج (خاص بالعميل)
+    document.getElementById('clientAddProductBtn').addEventListener('click', async () => {
+      const name = document.getElementById('clientProductName').value;
+      const price = document.getElementById('clientProductPrice').value;
+      const image = document.getElementById('clientProductImage').value;
+
+      if (!name || !price || !image) {
+        alert('الرجاء ملء جميع الحقول');
+        return;
+      }
+
+      try {
+        await db.collection('clientProducts').add({
+          name, price, image,
+          userId: currentUser.name || 'عميل',
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        alert('✅ تم إضافة المنتج بنجاح');
+        document.getElementById('clientProductName').value = '';
+        document.getElementById('clientProductPrice').value = '';
+        document.getElementById('clientProductImage').value = '';
+        loadMyProducts();
+      } catch (error) {
+        alert('❌ حدث خطأ: ' + error.message);
+      }
+    });
+
+    // عرض منتجاتي
+    async function loadMyProducts() {
+      const snapshot = await db.collection('clientProducts')
+        .where('userId', '==', currentUser.name || 'عميل')
+        .get();
+      const list = document.getElementById('myProducts');
+      list.innerHTML = '';
+      snapshot.forEach(doc => {
+        const data = doc.data();
+        list.innerHTML += `
+          <div style="background:#2A2A2A; padding:10px; margin:5px 0; border-radius:10px;">
+            <img src="${data.image}" style="width:100%; max-height:150px; object-fit:cover; border-radius:10px;">
+            <p><strong>${data.name}</strong> - ${data.price} ريال</p>
+          </div>
+        `;
+      });
+    }
+    loadMyProducts();
+  </script>
+</body>
+</html>
